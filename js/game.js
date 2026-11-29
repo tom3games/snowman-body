@@ -155,7 +155,7 @@ function makeFallingSnow() {
 function applyLang() {
   document.documentElement.lang = lang
   $('tH1').textContent = t('title1'); $('tH2').textContent = t('title2'); $('tK').innerHTML = t('titleK')
-  $('bStartT').textContent = t('start'); $('bHow').textContent = t('how'); $('bLang').textContent = t('lang')
+  $('bStartT').textContent = t('start'); $('bHow').setAttribute('aria-label', t('how')); $('bLang').textContent = t('lang')
   if ($('ldTxt')) $('ldTxt').textContent = t('loading'); $('hK').textContent = t('toGo')
   $('bLT').textContent = t('btnL'); $('bRT').textContent = t('btnR'); $('bBT').textContent = t('btnB')
   $('bAgain').textContent = t('again'); $('bPost').setAttribute('aria-label', t('post')); $('bZukan2').textContent = t('toZukan'); $('bBack').setAttribute('aria-label', t('back'))
