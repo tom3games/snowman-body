@@ -158,7 +158,7 @@ function applyLang() {
   $('bStartT').textContent = t('start'); $('bHow').textContent = t('how'); $('bLang').textContent = t('lang')
   if ($('ldTxt')) $('ldTxt').textContent = t('loading'); $('hK').textContent = t('toGo')
   $('bLT').textContent = t('btnL'); $('bRT').textContent = t('btnR'); $('bBT').textContent = t('btnB')
-  $('bAgain').textContent = t('again'); $('bSave').textContent = t('save'); $('bPost').textContent = t('post'); $('bZukan2').textContent = t('toZukan'); $('bBack').textContent = t('back')
+  $('bAgain').textContent = t('again'); $('bPost').setAttribute('aria-label', t('post')); $('bZukan2').textContent = t('toZukan'); $('bBack').setAttribute('aria-label', t('back'))
   $('howH').textContent = t('howH'); $('howBody').innerHTML = t('howBody').map(s => `<li>${s}</li>`).join(''); $('howCred').textContent = t('howCred'); $('howClose').textContent = t('close')
   $('zH').textContent = t('zukanH'); $('zClose').textContent = t('close')
   $('keys').textContent = '← → / A D　↓ / S / Space'
@@ -689,10 +689,6 @@ function stamp(x, cx0, cy0, text, col) {
   x.beginPath(); x.arc(0, 0, 76, 0, 7); x.stroke(); x.beginPath(); x.arc(0, 0, 64, 0, 7); x.lineWidth = 2; x.stroke()
   x.font = `900 ${text.length > 3 ? 34 : 40}px "Zen Kaku Gothic New", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 0, 2)
   x.restore()
-}
-$('bSave').onclick = () => {
-  if (window.TM) TM.share('save')
-  resCv.toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'snowman-body.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove() }, 1000) }, 'image/png')
 }
 $('bPost').onclick = () => {
   if (window.TM) TM.share('x')
