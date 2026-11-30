@@ -158,7 +158,7 @@ function applyLang() {
   $('bStartT').textContent = t('start'); $('bHow').setAttribute('aria-label', t('how')); $('bLang').textContent = t('lang')
   if ($('ldTxt')) $('ldTxt').textContent = t('loading'); $('hK').textContent = t('toGo')
   $('bLT').textContent = t('btnL'); $('bRT').textContent = t('btnR'); $('bBT').textContent = t('btnB')
-  $('bAgain').textContent = t('again'); $('bPost').setAttribute('aria-label', t('post')); $('bZukan2').textContent = t('toZukan'); $('bBack').setAttribute('aria-label', t('back'))
+  $('bAgain').textContent = t('again'); $('bPost').setAttribute('aria-label', t('post')); $('bZukan2').textContent = t('toZukan')
   $('howH').textContent = t('howH'); $('howBody').innerHTML = t('howBody').map(s => `<li>${s}</li>`).join(''); $('howCred').textContent = t('howCred'); $('howClose').textContent = t('close')
   $('zH').textContent = t('zukanH'); $('zClose').textContent = t('close')
   $('keys').textContent = '← → / A D　↓ / S / Space'
@@ -191,7 +191,6 @@ function enter(s) {
 }
 $('bStart').onclick = () => { startAudio(); Snd.play('click', { vol: 0.5 }); startRun() }
 $('bAgain').onclick = () => { startAudio(); Snd.play('click', { vol: 0.5 }); startRun() }
-$('bBack').onclick = () => { resetWorld(); G.run = newRun(1, { weather: G.run.weather }); placeBall(true); enter('title') }
 
 function startRun(seed) {
   resetWorld()
