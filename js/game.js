@@ -5,7 +5,7 @@ import { RenderPass } from '../vendor/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from '../vendor/jsm/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from '../vendor/jsm/postprocessing/OutputPass.js'
 import { ShaderPass } from '../vendor/jsm/postprocessing/ShaderPass.js'
-import { TXT, ENDINGS } from './data.js?v=2'
+import { TXT, ENDINGS } from './data.js?v=3'
 import { S_END, OBJ, FIRES, STEAMS, BRANCHES, BRIDGE, TUNNEL, POOL, STAGE, SCHOOL, YARD, cx, height, lanesAt, laneOf, laneX, surfaceAt, clamp, rng } from './course.js?v=2'
 import { newRun, step, DT, bodyRange } from './phys.js?v=2'
 import { buildWorld, buildSky, buildBackdrop, makeBall, makeParticles, makeTrail, makeDebris, loadTextures, loadLaterTextures, makeSnowman, puffTex } from './view.js?v=2'
@@ -19,8 +19,9 @@ const Q = new URLSearchParams(location.search)
 const isTouch = matchMedia('(pointer: coarse)').matches
 const lowEnd = isTouch && Math.min(screen.width, screen.height) < 500
 let lang = 'ja'
-try { lang = Q.get('lang') || localStorage.getItem('snowman-lang') || ((navigator.language || 'ja').slice(0, 2) === 'ja' ? 'ja' : 'en') } catch (e) {}
-const t = k => (TXT[lang][k] ?? TXT.ja[k])
+try { lang = Q.get('lang') || localStorage.getItem('snowman-lang') || ({ ja: 'ja', ko: 'ko' }[(navigator.language || 'ja').slice(0, 2)] || 'en') } catch (e) {}
+if (!TXT[lang]) lang = 'ja'
+const t = k => (TXT[lang][k] ?? TXT.en[k] ?? TXT.ja[k])
 
 // ------------------------------------------------------------ 描画の土台
 const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: false })
@@ -154,8 +155,9 @@ function makeFallingSnow() {
 // ------------------------------------------------------------ 言葉
 function applyLang() {
   document.documentElement.lang = lang
+  if (lang === 'ko' && document.fonts) document.fonts.load('700 30px "Gothic A1"', '가').catch(() => {})
   $('tH1').textContent = t('title1'); $('tH2').textContent = t('title2'); $('tK').innerHTML = t('titleK')
-  $('bStartT').textContent = t('start'); $('bHow').setAttribute('aria-label', t('how')); $('bLang').textContent = t('lang')
+  $('bStartT').textContent = t('start'); $('bHow').setAttribute('aria-label', t('how')); $('bLang').innerHTML = langBtnHtml(); document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === lang)))
   if ($('ldTxt')) $('ldTxt').textContent = t('loading'); $('hK').textContent = t('toGo')
   $('bLT').textContent = t('btnL'); $('bRT').textContent = t('btnR'); $('bBT').textContent = t('btnB')
   $('bAgain').textContent = t('again'); $('bPost').setAttribute('aria-label', t('post')); $('bZukan2').textContent = t('toZukan')
@@ -170,7 +172,26 @@ function refreshTitle() {
   const b = G.zukan.body
   $('tBest').textContent = b ? `${t('endName').body} ×${b.n}` : ''
 }
-$('bLang').onclick = () => { lang = lang === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('snowman-lang', lang) } catch (e) {} applyLang() }
+// 言語: ボタンを押すと 日本語/English/한국어 の一覧が開いて選ぶ。外を押すと閉じ、その1回は下に通さない（2026-12-02）
+const LANG_CODE = { ja: 'JA', en: 'EN', ko: '한국' }
+function langBtnHtml() { return '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;margin-right:4px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>' + LANG_CODE[lang] + '<i style="display:inline-block;margin-left:5px;vertical-align:2px;border:4px solid transparent;border-top:5px solid currentColor;border-bottom:0;opacity:.8"></i>' }
+const langMenuEl = (() => {
+  const st = document.createElement('style'); st.textContent = '#langMenu{position:fixed;z-index:9999;display:flex;flex-direction:column;min-width:132px;background:rgba(24,22,28,.96);border:1px solid rgba(255,255,255,.35);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.5);overflow:hidden}#langMenu[hidden]{display:none}#langMenu button{height:44px;padding:0 16px;text-align:left;font-weight:700;font-size:15px;color:#fff;background:none;border:0;font-family:"Gothic A1","Apple SD Gothic Neo","Zen Kaku Gothic New","Hiragino Sans",sans-serif;cursor:pointer}#langMenu button+button{border-top:1px solid rgba(255,255,255,.15)}#langMenu button[aria-checked="true"]{background:rgba(255,255,255,.16)}#langMenu button[aria-checked="true"]::before{content:"";display:inline-block;width:6px;height:6px;margin:0 10px 2px -6px;border-radius:50%;background:#fff}'
+  document.head.appendChild(st)
+  const m = document.createElement('div'); m.id = 'langMenu'; m.hidden = true; m.setAttribute('role', 'menu')
+  m.innerHTML = '<button role="menuitemradio" data-l="ja">日本語</button><button role="menuitemradio" data-l="en">English</button><button role="menuitemradio" data-l="ko">한국어</button>'
+  document.body.appendChild(m); return m
+})()
+function langMenu(open) {
+  const b = $('bLang')
+  if (open) { langMenuEl.hidden = false; const r = b.getBoundingClientRect(), h = langMenuEl.offsetHeight, w = langMenuEl.offsetWidth; langMenuEl.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.right - w)) + 'px'; langMenuEl.style.top = (r.bottom + 4 + h > innerHeight ? Math.max(6, r.top - 4 - h) : r.bottom + 4) + 'px' } else langMenuEl.hidden = true
+  b.setAttribute('aria-expanded', String(open))
+}
+$('bLang').setAttribute('aria-haspopup', 'true'); $('bLang').setAttribute('aria-label', 'Language')
+$('bLang').onclick = e => { e.stopPropagation(); langMenu(langMenuEl.hidden) }
+langMenuEl.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); lang = b.dataset.l; try { localStorage.setItem('snowman-lang', lang) } catch (e) {}; langMenu(false); applyLang() }))
+document.addEventListener('click', e => { if (langMenuEl.hidden || e.target.closest('#langMenu,#bLang')) return; langMenu(false); e.preventDefault(); e.stopPropagation() }, true)
+
 $('bHow').onclick = () => { $('how').hidden = false }
 $('howClose').onclick = () => { $('how').hidden = true }
 function openZukan() {
@@ -629,7 +650,7 @@ async function showResult() {
   const key = E.key, r = E.data.r, good = key === 'body', now = new Date()
   const z = G.zukan[key] || { n: 0 }; const isNew = !z.n; z.n++; G.zukan[key] = z
   try { localStorage.setItem('snowman-zukan', JSON.stringify(G.zukan)) } catch (e) {}
-  try { if (document.fonts) await Promise.race([Promise.all([document.fonts.load('600 40px "Klee One"'), document.fonts.load('60px "Yuji Syuku"')]), new Promise(res => setTimeout(res, 1500))]) } catch (e) {}
+  try { if (document.fonts) await Promise.race([Promise.all([document.fonts.load('600 40px "Klee One"'), ...(lang === 'ko' ? [document.fonts.load('400 30px "Gothic A1"'), document.fonts.load('700 30px "Gothic A1"')] : []), document.fonts.load('60px "Yuji Syuku"')]), new Promise(res => setTimeout(res, 1500))]) } catch (e) {}
   drawDiary(key, r, now)
   $('newEnd').textContent = isNew ? `${t('newEnd')}  ${t('zcount')(zCount(), ENDINGS.length)}` : ''
   enter('result'); resCv.classList.remove('in'); void resCv.offsetWidth; resCv.classList.add('in')
@@ -643,9 +664,9 @@ function drawDiary(key, r, now) {
   // 上の欄: 日付と天気
   x.strokeStyle = '#5a7ab0'; x.lineWidth = 3; x.strokeRect(50, 46, W2 - 100, 92)
   x.beginPath(); x.moveTo(W2 - 330, 46); x.lineTo(W2 - 330, 138); x.stroke()
-  x.fillStyle = '#26324a'; x.font = '600 46px "Klee One", sans-serif'; x.textBaseline = 'middle'
+  x.fillStyle = '#26324a'; x.font = '600 46px "Klee One", "Gothic A1", "Apple SD Gothic Neo", sans-serif'; x.textBaseline = 'middle'
   x.fillText(t('dateFmt')(now.getMonth() + 1, now.getDate(), now.getDay()), 76, 94)
-  x.font = '600 34px "Klee One", sans-serif'; x.fillText(t('weatherL') + '：' + t('weather')[G.run.weather], W2 - 304, 94)
+  x.font = '600 34px "Klee One", "Gothic A1", "Apple SD Gothic Neo", sans-serif'; x.fillText(t('weatherL') + '：' + t('weather')[G.run.weather], W2 - 304, 94)
   // 絵（クレヨンの枠）
   const fx0 = 60, fy0 = 170, fw = 960, fh = 640
   x.save(); x.translate(W2 / 2, fy0 + fh / 2); x.rotate(-0.008); x.drawImage(shotImg, -fw / 2, -fh / 2, fw, fh); x.restore()
@@ -653,20 +674,20 @@ function drawDiary(key, r, now) {
   x.beginPath(); for (let i = 0; i <= 40; i++) { const k = i / 40; x.lineTo(fx0 + fw * k, fy0 + Math.sin(i * 1.7) * 2) } for (let i = 0; i <= 30; i++) { const k = i / 30; x.lineTo(fx0 + fw + Math.sin(i * 2.1) * 2, fy0 + fh * k) } for (let i = 0; i <= 40; i++) { const k = i / 40; x.lineTo(fx0 + fw * (1 - k), fy0 + fh + Math.sin(i * 1.3) * 2) } for (let i = 0; i <= 30; i++) { const k = i / 30; x.lineTo(fx0 + Math.sin(i * 1.9) * 2, fy0 + fh * (1 - k)) } x.stroke()
   // 題（結末の名前）と、はんこ
   const name = t('endName')[key]
-  x.fillStyle = '#1d2430'; x.font = `${lang === 'ja' ? 76 : 62}px "Yuji Syuku", serif`; x.textBaseline = 'alphabetic'
+  x.fillStyle = '#1d2430'; x.font = `${lang === 'ja' ? 76 : 62}px "Yuji Syuku", "Gothic A1", "Apple SD Gothic Neo", serif`; x.textBaseline = 'alphabetic'
   x.fillText(name, 64, 902)
   if (key === 'body') hanamaru(x, W2 - 140, 868, 66)
-  else stamp(x, W2 - 150, 878, ENDINGS.find(e => e.key === key).rare ? (lang === 'ja' ? 'レア' : 'RARE') : (lang === 'ja' ? 'ざんねん' : 'OOPS'), ENDINGS.find(e => e.key === key).rare ? '#c08a12' : '#3a5a90')
+  else stamp(x, W2 - 150, 878, ENDINGS.find(e => e.key === key).rare ? (({ ja: 'レア', en: 'RARE', ko: '레어' })[lang]) : ({ ja: 'ざんねん', en: 'OOPS', ko: '아쉽다' })[lang], ENDINGS.find(e => e.key === key).rare ? '#c08a12' : '#3a5a90')
   // 日記の文（罫線の上に）
   x.strokeStyle = 'rgba(90,122,176,.45)'; x.lineWidth = 2
   for (let i = 0; i < 3; i++) { x.beginPath(); x.moveTo(60, 1006 + i * 70); x.lineTo(W2 - 60, 1006 + i * 70); x.stroke() }
-  x.fillStyle = '#26324a'; x.font = `600 ${lang === 'ja' ? 40 : 34}px "Klee One", sans-serif`
+  x.fillStyle = '#26324a'; x.font = `600 ${lang === 'ja' ? 40 : 34}px "Klee One", "Gothic A1", "Apple SD Gothic Neo", sans-serif`
   wrapText(x, t('diary')[key], 68, 992, W2 - 136, 70, 3)
   // 大きさ
   const [lo, hi] = bodyRange(G.run.headR)
-  x.font = '700 32px "Zen Kaku Gothic New", sans-serif'; x.fillStyle = '#4a5a74'
+  x.font = '700 32px "Zen Kaku Gothic New", "Gothic A1", "Apple SD Gothic Neo", sans-serif'; x.fillStyle = '#4a5a74'
   x.fillText(t('sizeEnd')(diam(r)) + '　' + t('target')(diam(lo), diam(hi)), 64, 1262)
-  x.textAlign = 'right'; x.font = '700 26px "Zen Kaku Gothic New", sans-serif'; x.fillStyle = '#8090a8'; x.fillText(lang === 'ja' ? '雪だるまの胴体になれ　tom3games.com' : 'Become the Snowman\'s Body  tom3games.com', W2 - 60, 1316); x.textAlign = 'left'
+  x.textAlign = 'right'; x.font = '700 26px "Zen Kaku Gothic New", "Gothic A1", "Apple SD Gothic Neo", sans-serif'; x.fillStyle = '#8090a8'; x.fillText(({ ja: '雪だるまの胴体になれ　tom3games.com', en: 'Become the Snowman\'s Body  tom3games.com', ko: '눈사람의 몸통이 되어라  tom3games.com' })[lang], W2 - 60, 1316); x.textAlign = 'left'
 }
 function wrapText(x, s, x0, y0, w, lh, max) {
   const words = lang === 'ja' ? [...s] : s.split(' ')
@@ -686,7 +707,7 @@ function hanamaru(x, cx0, cy0, r) {
 function stamp(x, cx0, cy0, text, col) {
   x.save(); x.translate(cx0, cy0); x.rotate(-0.12); x.strokeStyle = col; x.fillStyle = col; x.globalAlpha = 0.85; x.lineWidth = 6
   x.beginPath(); x.arc(0, 0, 76, 0, 7); x.stroke(); x.beginPath(); x.arc(0, 0, 64, 0, 7); x.lineWidth = 2; x.stroke()
-  x.font = `900 ${text.length > 3 ? 34 : 40}px "Zen Kaku Gothic New", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 0, 2)
+  x.font = `900 ${text.length > 3 ? 34 : 40}px "Zen Kaku Gothic New", "Gothic A1", "Apple SD Gothic Neo", sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(text, 0, 2)
   x.restore()
 }
 $('bPost').onclick = () => {

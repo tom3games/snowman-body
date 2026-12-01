@@ -18,11 +18,13 @@
 <meta name="theme-color" content="#cfdcea">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Yuji+Syuku&family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Gothic+A1:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
 [hidden]{display:none!important}
 :root{--snow:#f4f7fb;--ink:#1d2430;--wood:#8a5a36;--woodL:#c79a68;--woodD:#4e3220;--red:#c7362c;--sky:#cfdcea;--paper:#fbf7ee;
   --go:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif;--brush:"Yuji Syuku","Hiragino Mincho ProN",serif;--hand:"Klee One","Hiragino Maru Gothic ProN",sans-serif}
+:root:lang(ko){--go:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--brush:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--hand:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+:lang(ko) body{word-break:keep-all}
 *{box-sizing:border-box;margin:0;padding:0}
 html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--sky)}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font-family:var(--go);color:var(--ink);overflow:hidden;height:100svh;background:var(--sky)}
@@ -217,7 +219,7 @@ button{font-family:inherit;color:inherit;border:0;background:none;cursor:pointer
 <script type="importmap">{ "imports": { "three": "./vendor/three.module.js" } }</script>
 <script src="tm.js?v=1" data-game="snowman-body"></script>
 <script src="sfx.js?v=2"></script>
-<script type="module" src="js/game.js?v=5"></script>
-<script src="support.js?v=4" data-ja="肉まん" data-en="a pork bun"></script>
+<script type="module" src="js/game.js?v=6"></script>
+<script src="support.js?v=5" data-ja="肉まん" data-en="a pork bun" data-ko="찐빵 한 개"></script>
 </body>
 </html>
